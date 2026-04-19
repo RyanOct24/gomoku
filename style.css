@@ -1,0 +1,863 @@
+/*
+    =============================================================================
+    【style.css】网页的外观和动画设计师
+    =============================================================================
+    CSS = Cascading Style Sheets（层叠样式表）
+    如果把网页比作一个人：
+    - HTML 是骨架（结构）
+    - CSS 是皮肤和衣服（外观）
+    - JavaScript 是大脑（行为）
+
+    CSS 的核心语法是：选择器 { 属性: 值; }
+    例如：h1 { color: red; } 表示把所有 h1 标题的文字变成红色。
+
+    这个文件负责：
+    1. 整体配色（深色赛博朋克风格）
+    2. 所有元素的尺寸和位置
+    3. 发光、阴影、渐变等视觉效果
+    4. 动画效果（粒子上升、标题脉冲、按钮光扫过等）
+    =============================================================================
+*/
+
+/*
+    @import 用于从网络上加载字体文件。
+    Google Fonts 是一个免费的在线字体库。
+    这里加载了两种字体：
+    - Orbitron：一种很有科技感的英文字体，用于"GOMOKU""VS"等英文装饰文字
+    - Noto Sans SC：Google 设计的中文字体，显示效果清晰美观
+*/
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Noto+Sans+SC:wght@400;700&display=swap');
+
+/*
+    =================================================================
+    第一部分：全局基础样式重置
+    =================================================================
+    * 是"通配符选择器"，表示"匹配页面上的所有元素"。
+    不同浏览器对 HTML 元素有默认的样式（比如 body 默认有 8px 的外边距），
+    这里把它们统一归零，确保在所有浏览器上显示一致。
+*/
+* {
+    margin: 0;          /* margin = 外边距，元素与其他元素之间的外部间距 */
+    padding: 0;         /* padding = 内边距，元素边框与内容之间的内部间距 */
+    box-sizing: border-box;  /* 
+        设置盒模型计算方式。
+        border-box 表示：元素的 width/height 已经包含了 padding 和 border 的厚度。
+        这样设置宽 100px 就真的是 100px，不会因为加了内边距而变宽。
+    */
+}
+
+/*
+    :root 是"根元素"选择器，在 HTML 页面中等同于 html 标签，
+    但优先级更高。通常用来定义 CSS 变量（也叫"自定义属性"）。
+    
+    CSS 变量的语法：--变量名: 值;
+    使用变量的语法：var(--变量名);
+    
+    变量的好处是：如果要把青色改成红色，只需要改这里一处，
+    其他地方都会自动跟着变，不用一个个去改。
+*/
+:root {
+    --bg-dark: #0a0a0f;       /* 页面背景色：很深的黑蓝色 */
+    --bg-card: #12121a;       /* 卡片背景色：比页面稍亮一点的深色 */
+    --neon-cyan: #00f0ff;     /* 霓虹青色：用于发光效果的主色调 */
+    --neon-pink: #ff00aa;     /* 霓虹粉色 */
+    --neon-purple: #aa00ff;   /* 霓虹紫色 */
+    --neon-green: #00ff88;    /* 霓虹绿色 */
+    --neon-yellow: #ffdd00;   /* 霓虹黄色 */
+    --text-primary: #e0e0e0;  /* 主要文字颜色：浅灰色 */
+    --text-dim: #666680;      /* 次要/暗淡文字颜色 */
+    --board-line: #2a2a3a;    /* 棋盘线条颜色 */
+}
+
+/*
+    body 是整个网页的身体。
+    这里设置了：
+    - 字体：优先使用 Noto Sans SC（中文），没有的话用 Orbitron，再没有就用系统默认 sans-serif
+    - 背景色：使用上面定义的变量 --bg-dark
+    - 文字颜色：浅灰色
+    - 最小高度：至少占满整个屏幕（100vh = 100% viewport height，视口高度的 100%）
+    - overflow-x: hidden 表示禁止水平滚动条出现
+    - position: relative 为内部的绝对定位元素提供参照
+*/
+body {
+    font-family: 'Noto Sans SC', 'Orbitron', sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/*
+    =================================================================
+    第二部分：背景粒子特效
+    =================================================================
+    .particles 中的点号表示这是一个"类选择器"，
+    它选中 HTML 中所有 class="particles" 的元素。
+    
+    #particles 中的井号表示这是一个"ID 选择器"，
+    它选中 HTML 中 id="particles" 的唯一元素。
+    
+    类选择器可以选中多个元素，ID 选择器只能选中一个。
+*/
+
+/* 
+    粒子容器：铺满整个屏幕，固定定位不随滚动移动。
+    pointer-events: none 表示这个层不会拦截鼠标点击，
+    也就是说玩家点击的是它下面的按钮或棋盘，而不是这些粒子。
+    z-index: 0 表示它在最底层，其他内容（z-index 更高）会盖在它上面。
+*/
+.particles {
+    position: fixed;    /* fixed = 固定定位，相对于浏览器窗口定位，滚动时不动 */
+    top: 0;             /* 距离窗口顶部 0 像素 */
+    left: 0;            /* 距离窗口左侧 0 像素 */
+    width: 100%;        /* 宽度填满整个窗口 */
+    height: 100%;       /* 高度填满整个窗口 */
+    pointer-events: none;   /* 鼠标事件穿透，不阻挡下方的点击 */
+    z-index: 0;         /* 堆叠顺序，数字越小越靠下 */
+    overflow: hidden;   /* 隐藏超出容器的内容 */
+}
+
+/* 
+    单个粒子：一个 2×2 像素的小圆点。
+    border-radius: 50% 把正方形变成圆形。
+    animation: float linear infinite 表示应用名为 "float" 的动画，
+    匀速播放（linear），无限循环（infinite）。
+    box-shadow 给粒子添加发光效果。
+*/
+.particle {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: var(--neon-cyan);
+    border-radius: 50%;
+    opacity: 0.3;       /* 透明度 30%，看起来比较柔和 */
+    animation: float linear infinite;
+    box-shadow: 0 0 6px var(--neon-cyan), 0 0 12px var(--neon-cyan);
+}
+
+/*
+    @keyframes 定义动画的关键帧。
+    这个 "float" 动画让粒子从屏幕底部上升到顶部。
+    
+    0% = 动画开始时
+    100% = 动画结束时
+    
+    粒子从屏幕下方 100vh 的位置开始，逐渐向上移动到 -100vh（屏幕上方），
+    同时透明度从 0（完全透明）到 0.3（半透明）再到 0，并旋转 720 度。
+*/
+@keyframes float {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.3; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+}
+
+/*
+    =================================================================
+    第三部分：菜单界面与游戏界面的显示控制
+    =================================================================
+    这两个界面默认都是 display: none（不显示），
+    只有当它们同时拥有 active 类时，才会变成 display: flex（弹性盒子布局，显示出来）。
+    
+    通过 JavaScript 添加/移除 active 类，就能实现两个界面之间的切换。
+    
+    flex-direction: column 表示子元素垂直排列（从上到下）。
+    align-items: center 表示子元素在横轴（这里是水平方向）上居中。
+    justify-content: center 表示子元素在主轴（这里是垂直方向）上居中。
+    合起来的效果就是：内容在屏幕正中间。
+*/
+.menu-screen, .game-screen {
+    display: none;      /* 默认隐藏 */
+    position: relative; /* 相对定位，为内部的绝对定位提供参照 */
+    z-index: 1;         /* 在粒子层之上 */
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;      /* 四周留出 20px 的内边距 */
+}
+
+/* 当同时拥有 menu-screen 和 active 两个类时，显示出来 */
+.menu-screen.active, .game-screen.active {
+    display: flex;
+}
+
+/*
+    =================================================================
+    第四部分：Logo 标题样式
+    =================================================================
+    text-align: center 让文字水平居中。
+    margin-bottom: 60px 让 Logo 和下面的按钮之间留出 60px 的间距。
+    animation: fadeInDown 1s ease-out 给 Logo 添加"从上方淡入"的动画。
+*/
+.logo {
+    text-align: center;
+    margin-bottom: 60px;
+    animation: fadeInDown 1s ease-out;
+}
+
+/*
+    大标题"五子棋"的样式。
+    font-size: 72px 表示字体大小为 72 像素，非常大。
+    font-weight: 900 表示字体最粗。
+    
+    text-shadow 是文字阴影，可以写多层，用逗号分隔。
+    这里写了四层阴影，从近到远逐渐变淡、扩散，
+    模拟出霓虹灯管的辉光效果。
+    
+    animation: neonPulse 2s ease-in-out infinite alternate
+    - neonPulse：动画名称
+    - 2s：动画持续时间 2 秒
+    - ease-in-out：先慢后快再慢
+    - infinite：无限循环
+    - alternate：正着放完倒着放，形成来回脉动的效果
+    
+    letter-spacing: 8px 让字与字之间留出 8px 间距，显得更有气势。
+*/
+.neon-title {
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 72px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow:
+        0 0 10px var(--neon-cyan),
+        0 0 20px var(--neon-cyan),
+        0 0 40px var(--neon-cyan),
+        0 0 80px var(--neon-cyan);
+    animation: neonPulse 2s ease-in-out infinite alternate;
+    letter-spacing: 8px;
+}
+
+/*
+    副标题 "GOMOKU" 的样式。
+    font-family: 'Orbitron', monospace 使用科技感英文字体，monospace 是等宽字体后备。
+    letter-spacing: 12px 让字母间距很宽，更有设计感。
+*/
+.subtitle {
+    font-family: 'Orbitron', monospace;
+    font-size: 24px;
+    color: var(--neon-pink);
+    text-shadow:
+        0 0 5px var(--neon-pink),
+        0 0 10px var(--neon-pink);
+    letter-spacing: 12px;
+    margin-top: 10px;
+}
+
+/*
+    neonPulse 动画：让文字阴影在小范围和大范围之间来回变化，
+    模拟霓虹灯管的呼吸/脉动效果。
+    from = 动画起始状态，to = 动画结束状态。
+*/
+@keyframes neonPulse {
+    from { text-shadow: 0 0 10px var(--neon-cyan), 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan); }
+    to { text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan), 0 0 80px var(--neon-cyan), 0 0 120px var(--neon-cyan); }
+}
+
+/*
+    fadeInDown 动画：元素从上方 50px 处开始，同时透明，
+    移动到原位并逐渐变为不透明，实现"从上方淡入"效果。
+*/
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-50px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/*
+    =================================================================
+    第五部分：菜单按钮样式
+    =================================================================
+    gap: 24px 设置每个子元素（按钮）之间的间距为 24px。
+    max-width: 400px 限制最大宽度，在大屏幕上按钮不会太宽。
+    animation: fadeInUp 1s ease-out 0.3s both
+    - 0.3s 表示延迟 0.3 秒后开始动画（等 Logo 动画先开始）
+    - both 表示动画开始前应用第一帧的样式，结束后应用最后一帧的样式
+*/
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    max-width: 400px;
+    animation: fadeInUp 1s ease-out 0.3s both;
+}
+
+/* 从下方淡入的动画 */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(50px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/*
+    neon-btn 是菜单上两个大按钮的样式。
+    
+    position: relative 为内部的光扫过效果提供定位参照。
+    background: transparent 表示背景完全透明。
+    border: 2px solid var(--neon-cyan) 设置 2 像素宽的青色实线边框。
+    cursor: pointer 表示鼠标悬停时变成手指形状，提示用户可以点击。
+    
+    transition: all 0.3s ease 表示所有属性的变化都会在 0.3 秒内平滑过渡，
+    比如颜色变化、位置变化、阴影变化等都不会瞬间跳变，而是渐变。
+    
+    overflow: hidden 隐藏超出按钮范围的内容，
+    这样光扫过效果在按钮外面时就不会被看到。
+*/
+.neon-btn {
+    position: relative;
+    background: transparent;
+    border: 2px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    padding: 20px 30px;     /* 上下内边距 20px，左右 30px */
+    border-radius: 12px;    /* 圆角半径 12px，让按钮边角变圆滑 */
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+    font-family: 'Noto Sans SC', sans-serif;
+    overflow: hidden;
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.1), inset 0 0 10px rgba(0, 240, 255, 0.05);
+}
+
+/*
+    ::before 是"伪元素"，表示在按钮内容之前插入一个虚拟元素。
+    这个虚拟元素用来做"光扫过"效果：
+    - 初始位置 left: -100%（在按钮左侧外面，完全看不到）
+    - 鼠标悬停时移动到 left: 100%（滑到按钮右侧外面）
+    - 由于有过渡效果，光会平滑地扫过按钮表面
+    
+    linear-gradient(90deg, transparent, rgba(...), transparent)
+    表示从左到右的线性渐变：完全透明 → 半透明青色 → 完全透明，
+    形成一条光带的效果。
+*/
+.neon-btn::before {
+    content: '';            /* 伪元素必须有 content，即使内容为空 */
+    position: absolute;     /* 相对于按钮定位 */
+    top: 0;
+    left: -100%;           /* 初始在按钮左侧外面 */
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.2), transparent);
+    transition: left 0.5s ease;
+}
+
+/* 当鼠标悬停在按钮上时，伪元素移动到右侧 */
+.neon-btn:hover::before {
+    left: 100%;
+}
+
+/*
+    鼠标悬停时按钮的整体效果：
+    - 背景变成微弱的青色半透明
+    - 外发光和内部发光同时增强
+    - 按钮整体上移 2px（translateY(-2px)），产生"浮起"感
+*/
+.neon-btn:hover {
+    background: rgba(0, 240, 255, 0.1);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.3), 0 0 40px rgba(0, 240, 255, 0.1), inset 0 0 20px rgba(0, 240, 255, 0.1);
+    transform: translateY(-2px);
+}
+
+/* 
+    :active 表示按钮被按下（鼠标按住不松）时的状态。
+    scale(0.98) 让按钮缩小到 98%，模拟"被按下"的物理反馈。
+*/
+.neon-btn:active {
+    transform: translateY(0) scale(0.98);
+}
+
+/* 按钮内部的三个小元素分别设置字体大小 */
+.btn-icon {
+    font-size: 32px;
+}
+
+.btn-text {
+    font-size: 22px;
+    font-weight: 700;       /* 加粗 */
+}
+
+.btn-desc {
+    font-size: 13px;
+    color: var(--text-dim); /* 使用暗淡的文字颜色 */
+}
+
+/*
+    =================================================================
+    第六部分：难度选择界面
+    =================================================================
+    text-align: center 让内部所有文字和按钮水平居中。
+    margin-top: 20px 让难度选择和上方内容之间留出间距。
+*/
+.difficulty-select {
+    text-align: center;
+    animation: fadeInUp 0.5s ease-out;
+    margin-top: 20px;
+}
+
+/* "选择难度" 标题样式 */
+.difficulty-title {
+    font-size: 24px;
+    color: var(--neon-pink);
+    text-shadow: 0 0 10px var(--neon-pink);
+    margin-bottom: 24px;
+}
+
+/* 三个难度按钮横向排列 */
+.difficulty-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+/* 
+    难度按钮的基础样式，和主菜单按钮类似，但颜色换成了紫色系。
+    font-weight: 700 表示文字加粗。
+*/
+.diff-btn {
+    background: transparent;
+    border: 2px solid var(--neon-purple);
+    color: var(--neon-purple);
+    padding: 12px 28px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 10px rgba(170, 0, 255, 0.1);
+}
+
+.diff-btn:hover {
+    background: rgba(170, 0, 255, 0.15);
+    box-shadow: 0 0 20px rgba(170, 0, 255, 0.3);
+    transform: translateY(-2px);
+}
+
+.diff-btn:active {
+    transform: translateY(0);
+}
+
+/* 
+    返回按钮的样式，比较小巧低调。
+    边框使用暗淡的颜色，不抢注意力。
+*/
+.back-btn {
+    background: transparent;
+    border: 1px solid var(--text-dim);
+    color: var(--text-dim);
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.back-btn:hover {
+    border-color: var(--neon-cyan);
+    color: var(--neon-cyan);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+}
+
+/*
+    =================================================================
+    第七部分：游戏界面布局
+    =================================================================
+*/
+.game-screen {
+    padding: 16px;
+}
+
+/* 
+    游戏顶部区域。
+    width: 100% 填满可用宽度。
+    max-width: 700px 最大不超过 700px，在大屏幕上不会拉得太宽。
+*/
+.game-header {
+    width: 100%;
+    max-width: 700px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+/* 让返回按钮靠左对齐 */
+.game-header .back-btn {
+    align-self: flex-start;
+}
+
+/*
+    玩家信息栏：黑棋和 AI/白棋的信息并排显示。
+    background: var(--bg-card) 使用卡片背景色。
+    border-radius: 16px 大圆角，让卡片看起来圆润现代。
+    box-shadow 给卡片添加柔和的阴影，产生"浮在背景上方"的层次感。
+*/
+.game-info {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--board-line);
+    border-radius: 16px;
+    padding: 16px 32px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+/* 单个玩家的信息，横向排列（棋子预览 + 名字 + 回合指示器） */
+.player-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* 
+    棋子预览小圆点。
+    width 和 height 都是 24px，border-radius: 50% 变成正圆。
+*/
+.stone-preview {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+}
+
+/* 黑棋预览：深色填充 + 微弱内阴影 */
+.stone-preview.black {
+    background: #111;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.8), inset 0 0 4px rgba(255, 255, 255, 0.1);
+}
+
+/* 白棋预览：浅色填充 + 白色发光 */
+.stone-preview.white {
+    background: #eee;
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.5), inset 0 0 4px rgba(0, 0, 0, 0.1);
+}
+
+.player-name {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/*
+    回合指示器：一个小圆点 ●。
+    默认 opacity: 0.2（很淡，表示不是当前回合）。
+    当添加 active 类后，opacity 变成 1，并添加发光和脉动动画。
+    transition: all 0.3s ease 让变化平滑过渡。
+*/
+.turn-indicator {
+    color: var(--neon-green);
+    font-size: 12px;
+    opacity: 0.2;
+    transition: all 0.3s ease;
+}
+
+.turn-indicator.active {
+    opacity: 1;
+    text-shadow: 0 0 10px var(--neon-green), 0 0 20px var(--neon-green);
+    animation: turnPulse 1.5s ease-in-out infinite;
+}
+
+/* 小圆点不断放大缩小的脉动动画 */
+@keyframes turnPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+}
+
+/* VS 分隔符 */
+.vs-divider {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    color: var(--neon-pink);
+    text-shadow: 0 0 10px var(--neon-pink);
+    font-weight: 700;
+}
+
+/*
+    游戏模式小标签（"本地对战"或"人机对战"）。
+    这是一个很薄的胶囊形状标签，颜色是青色系。
+    letter-spacing: 2px 让字母间距稍宽，更有科技感。
+*/
+.game-mode-badge {
+    background: rgba(0, 240, 255, 0.1);
+    border: 1px solid var(--neon-cyan);
+    color: var(--neon-cyan);
+    padding: 4px 16px;
+    border-radius: 20px;    /* 很大的圆角，变成胶囊形状 */
+    font-size: 12px;
+    font-family: 'Orbitron', monospace;
+    letter-spacing: 2px;
+}
+
+/*
+    =================================================================
+    第八部分：棋盘区域
+    =================================================================
+    board-container 使用相对定位，这样它内部的绝对定位元素
+    （发光层、获胜弹窗）都会相对于这个容器来定位。
+*/
+.board-container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/*
+    棋盘背后的发光层。
+    position: absolute 脱离正常文档流，相对于 board-container 定位。
+    top: 0; left: 0 表示从容器左上角开始。
+    width: 640px; height: 640px 比棋盘（600px）稍大，形成光晕外溢效果。
+    
+    radial-gradient 是径向渐变，从中心向外扩散：
+    中心是半透明的青色，向四周逐渐变为完全透明。
+    
+    animation: boardGlow 3s ease-in-out infinite alternate
+    让光晕层在 3 秒内缓慢呼吸脉动，无限循环。
+    
+    pointer-events: none 确保鼠标点击穿透这层光晕，点到下面的棋盘。
+*/
+.board-glow {
+    position: absolute;
+    width: 640px;
+    height: 640px;
+    border-radius: 20px;
+    background: radial-gradient(circle, rgba(0, 240, 255, 0.08) 0%, transparent 70%);
+    animation: boardGlow 3s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+/* 光晕层的呼吸动画：透明度从 50% 到 100%，大小从 95% 到 105% */
+@keyframes boardGlow {
+    from { opacity: 0.5; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1.05); }
+}
+
+/*
+    #gameBoard 是 HTML 中的 canvas 画布元素。
+    border-radius: 12px 给画布本身加圆角。
+    cursor: pointer 鼠标悬停时变成手指，提示可以点击下棋。
+    z-index: 2 确保画布在发光层（z-index 默认 auto）之上。
+    background: #1a1a25 给画布一个深色背景，棋盘线条画在上面。
+*/
+#gameBoard {
+    border-radius: 12px;
+    box-shadow:
+        0 0 30px rgba(0, 0, 0, 0.8),
+        0 0 60px rgba(0, 240, 255, 0.05),
+        inset 0 0 20px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    position: relative;
+    z-index: 2;
+    background: #1a1a25;
+}
+
+/*
+    =================================================================
+    第九部分：获胜/平局弹窗覆盖层
+    =================================================================
+    win-overlay 是一个覆盖在整个棋盘上的半透明黑色层。
+    backdrop-filter: blur(4px) 给背后的棋盘添加模糊效果（毛玻璃感）。
+    display: none 默认不显示，游戏结束后 JavaScript 会添加 active 类来显示。
+*/
+.win-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 10, 15, 0.85);
+    backdrop-filter: blur(4px);
+    border-radius: 12px;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* 当覆盖层有 active 类时，使用 flex 布局显示出来 */
+.win-overlay.active {
+    display: flex;
+}
+
+/* 简单的淡入动画 */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* 弹窗内容区域 */
+.win-content {
+    text-align: center;
+    animation: scaleIn 0.5s ease-out 0.2s both;
+}
+
+/* 弹窗内容从小变大弹出的动画 */
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.5); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* 弹窗中显示的大棋子 */
+.win-stone {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    border: 3px solid #fff;
+    animation: winBounce 1s ease-in-out infinite;
+}
+
+.win-stone.black {
+    background: #111;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.8), 0 0 60px rgba(255, 255, 255, 0.1);
+}
+
+.win-stone.white {
+    background: #eee;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.5), 0 0 60px rgba(255, 255, 255, 0.2);
+}
+
+/* 获胜棋子上下跳动的动画 */
+@keyframes winBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+}
+
+/* 获胜文字 */
+.win-text {
+    font-size: 36px;
+    font-weight: 900;
+    margin-bottom: 32px;
+    text-shadow: 0 0 20px var(--neon-cyan), 0 0 40px var(--neon-cyan);
+}
+
+/* 再来一局按钮 */
+.restart-btn {
+    display: inline-block;
+    min-width: 200px;
+}
+
+/*
+    =================================================================
+    第十部分：底部信息栏（步数 + 悔棋按钮）
+    =================================================================
+*/
+.game-footer {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    justify-content: space-between;  /* 两端对齐，步数在左，悔棋在右 */
+    align-items: center;
+    margin-top: 20px;
+    padding: 0 8px;
+}
+
+/* 步数计数器 */
+.move-counter {
+    font-family: 'Orbitron', monospace;
+    color: var(--text-dim);
+    font-size: 14px;
+}
+
+/* 步数数字用青色高亮 */
+.move-counter span {
+    color: var(--neon-cyan);
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* 悔棋按钮 */
+.undo-btn {
+    background: transparent;
+    border: 1px solid var(--board-line);
+    color: var(--text-dim);
+    padding: 8px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.undo-btn:hover {
+    border-color: var(--neon-yellow);
+    color: var(--neon-yellow);
+    box-shadow: 0 0 10px rgba(255, 221, 0, 0.2);
+}
+
+/* 按钮禁用时变成灰色，鼠标变成禁止符号 */
+.undo-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+/* 作者信息 */
+.author-info {
+    margin-top: 16px;
+    color: var(--text-dim);
+    font-size: 12px;
+    font-family: 'Orbitron', monospace;
+    letter-spacing: 2px;
+    opacity: 0.6;
+}
+
+/*
+    =================================================================
+    第十一部分：动画关键帧（备用）
+    =================================================================
+    这里定义了两个备用动画，虽然当前代码中没有直接使用，
+    但保留了以备后续扩展。
+*/
+@keyframes placeStone {
+    0% { transform: scale(0); opacity: 0; }
+    50% { transform: scale(1.2); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes winFlash {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+}
+
+/*
+    =================================================================
+    第十二部分：响应式设计（适配手机屏幕）
+    =================================================================
+    @media 是"媒体查询"，意思是：当满足某个条件时，应用下面的样式。
+    max-width: 700px 表示：当屏幕宽度小于等于 700 像素时，
+    也就是在手机或窄屏幕上，使用下面这套更紧凑的样式。
+    
+    这样同一个网页，在电脑上显示大尺寸版本，在手机上自动缩小适配。
+*/
+@media (max-width: 700px) {
+    .neon-title {
+        font-size: 48px;        /* 标题变小 */
+        letter-spacing: 4px;    /* 字间距变窄 */
+    }
+    .subtitle {
+        font-size: 16px;
+        letter-spacing: 6px;
+    }
+    #gameBoard {
+        width: 90vw;            /* 棋盘宽度为屏幕宽度的 90% */
+        height: 90vw;           /* 高度等于宽度，保持正方形 */
+    }
+    .board-glow {
+        width: 95vw;
+        height: 95vw;
+    }
+    .game-info {
+        padding: 12px 20px;
+        gap: 16px;
+    }
+    .player-name {
+        font-size: 14px;
+    }
+}

@@ -1,0 +1,239 @@
+<!-- 
+    =============================================================================
+    【index.html】网页的结构骨架
+    =============================================================================
+    HTML（HyperText Markup Language，超文本标记语言）是网页的"骨架"。
+    你可以把它想象成一栋房子的框架：哪里是门、哪里是窗、哪里放沙发。
+    浏览器读取这个文件后，就知道页面上应该有哪些元素。
+    
+    这个文件只做三件事：
+    1. 引入样式文件 style.css（负责让页面变好看）
+    2. 引入脚本文件 game.js（负责让游戏能玩起来）
+    3. 用"标签"定义页面的各个部分（标题、按钮、棋盘等）
+    =============================================================================
+-->
+
+<!-- 文档类型声明，告诉浏览器："这是一个 HTML5 网页" -->
+<!DOCTYPE html>
+
+<!-- 
+    html 是整个网页的根标签。
+    lang="zh-CN" 表示这个网页的主要语言是中文（中国），
+    这样浏览器和搜索引擎就知道该用中文规则来显示文字。
+-->
+<html lang="zh-CN">
+
+<!-- 
+    head 是网页的"头部"，里面的内容不会直接显示在页面上，
+    但包含了很多重要的配置信息，比如标题、字符编码、引入外部文件等。
+    可以把它理解为房子的"地基说明图纸"。
+-->
+<head>
+    <!-- 
+        meta charset="UTF-8" 设置网页的字符编码为 UTF-8。
+        UTF-8 是一种国际通用的编码格式，支持中文、日文、emoji 等各种文字。
+        如果不设置，中文可能会显示成乱码（比如"ä½ å¥½"）。
+    -->
+    <meta charset="UTF-8">
+    
+    <!-- 
+        viewport 是"视口"设置，专门针对手机和平板等移动设备。
+        width=device-width 表示网页宽度等于设备屏幕宽度。
+        initial-scale=1.0 表示初始缩放比例为 100%（不放大也不缩小）。
+        这样网页在手机上看时就不会变得很小，而是自动适应屏幕大小。
+    -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- 
+        title 是网页的标题，会显示在浏览器顶部的标签页上，
+        也会显示在收藏夹和搜索引擎结果中。
+    -->
+    <title>霓虹五子棋 - Gomoku</title>
+    
+    <!-- 
+        link 标签用来引入外部的 CSS 文件。
+        CSS（Cascading Style Sheets，层叠样式表）负责控制网页的外观：
+        颜色、大小、位置、动画效果等。
+        把样式单独放在 style.css 文件里，可以让代码更清晰，方便维护。
+    -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<!-- 
+    body 是网页的"身体"，里面放的就是用户能直接看到和操作的所有内容。
+    比如按钮、文字、图片、游戏棋盘等，都要写在 body 里面。
+-->
+<body>
+    <!-- 
+        =================================================================
+        第一部分：背景粒子特效层
+        =================================================================
+        这是一个空的 div（division，分区）容器，id="particles" 给它起了个名字。
+        JavaScript 会在里面动态生成很多小圆点，做成星空/粒子上升的效果。
+        id 就像身份证号，每个元素唯一，方便 JavaScript 找到它并操作它。
+    -->
+    <div class="particles" id="particles"></div>
+    
+    <!-- 
+        =================================================================
+        第二部分：主菜单界面
+        =================================================================
+        这是玩家打开网页后首先看到的界面。
+        class="menu-screen active" 中的 class 是"类别名"，一个元素可以有多个类别，用空格分隔。
+        active 表示当前显示这个界面（通过 CSS 控制显示/隐藏）。
+    -->
+    <div class="menu-screen active" id="menuScreen">
+        
+        <!-- 游戏的 Logo 区域：大标题 "五子棋" 和副标题 "GOMOKU" -->
+        <div class="logo">
+            <!-- h1 是最高级别的大标题 -->
+            <h1 class="neon-title">五子棋</h1>
+            <!-- p 是段落/普通文字 -->
+            <p class="subtitle">GOMOKU</p>
+        </div>
+        
+        <!-- 
+            菜单按钮区域：包含两个大按钮
+            第一个按钮：本地对战（两个人在同一台电脑上玩）
+            第二个按钮：人机对战（一个人和电脑 AI 玩）
+        -->
+        <div class="menu-buttons">
+            <!-- 
+                button 是按钮标签，用户可以点击它。
+                id="btnPvp" 给按钮起了名字，JavaScript 通过这个名字找到按钮并绑定点击事件。
+                按钮里有三个 span（小容器），分别放图标、主文字、说明文字。
+            -->
+            <button class="neon-btn" id="btnPvp">
+                <span class="btn-icon">⚔️</span>       <!-- 按钮左上角的图标 -->
+                <span class="btn-text">本地对战</span>  <!-- 按钮的主要文字 -->
+                <span class="btn-desc">两位玩家轮流下棋</span>  <!-- 按钮下方的说明小字 -->
+            </button>
+            
+            <button class="neon-btn" id="btnAi">
+                <span class="btn-icon">🤖</span>
+                <span class="btn-text">人机对战</span>
+                <span class="btn-desc">挑战AI对手</span>
+            </button>
+        </div>
+        
+        <!-- 
+            难度选择界面（默认隐藏，点击"人机对战"后才显示）
+            style="display: none;" 是内联样式，表示一开始不显示这个区域。
+            内联样式的优先级最高，会覆盖 CSS 文件中的设置。
+        -->
+        <div class="difficulty-select" id="difficultySelect" style="display: none;">
+            <h3 class="difficulty-title">选择难度</h3>
+            <div class="difficulty-buttons">
+                <!-- 
+                    data-level="easy" 是"自定义数据属性"，
+                    用来存储一些额外的信息（这里是难度级别），
+                    JavaScript 可以读取这个属性来知道玩家选了什么难度。
+                -->
+                <button class="diff-btn" data-level="easy">简单</button>
+                <button class="diff-btn" data-level="medium">中等</button>
+                <button class="diff-btn" data-level="hard">困难</button>
+            </div>
+            <!-- 返回按钮，让玩家可以回到主菜单重新选择模式 -->
+            <button class="back-btn" id="backFromDiff">← 返回</button>
+        </div>
+    </div>
+
+    <!-- 
+        =================================================================
+        第三部分：游戏对局界面（默认隐藏，开始游戏后才显示）
+        =================================================================
+    -->
+    <div class="game-screen" id="gameScreen">
+        
+        <!-- 游戏顶部区域：返回按钮、玩家信息、当前模式标签 -->
+        <div class="game-header">
+            <button class="back-btn" id="backToMenu">← 返回菜单</button>
+            
+            <!-- 玩家信息栏：显示黑棋和白棋的状态 -->
+            <div class="game-info">
+                <!-- 黑棋玩家信息 -->
+                <div class="player-info" id="blackPlayer">
+                    <!-- 一个圆形小预览，代表黑棋的样子 -->
+                    <div class="stone-preview black"></div>
+                    <span class="player-name">黑棋</span>
+                    <!-- ● 是一个小圆点，用来标记当前轮到谁下棋（active 时高亮显示） -->
+                    <span class="turn-indicator active" id="blackTurn">●</span>
+                </div>
+                
+                <!-- VS 分隔符 -->
+                <div class="vs-divider">VS</div>
+                
+                <!-- 白棋玩家信息（id="whiteName" 的内容会根据模式变成"白棋"或"AI"） -->
+                <div class="player-info" id="whitePlayer">
+                    <div class="stone-preview white"></div>
+                    <span class="player-name" id="whiteName">白棋</span>
+                    <span class="turn-indicator" id="whiteTurn">●</span>
+                </div>
+            </div>
+            
+            <!-- 当前游戏模式的小标签（本地对战 / 人机对战） -->
+            <div class="game-mode-badge" id="gameModeBadge">本地对战</div>
+        </div>
+
+        <!-- 
+            棋盘区域
+            board-container 是相对定位的容器，用来包裹棋盘和获胜弹窗，方便重叠定位。
+        -->
+        <div class="board-container">
+            <!-- board-glow 是棋盘背后的发光背景效果层 -->
+            <div class="board-glow"></div>
+            
+            <!-- 
+                canvas 是 HTML5 提供的"画布"标签，
+                它就像一张空白的画纸，JavaScript 可以在上面画图（网格线、棋子等）。
+                width="600" height="600" 设置画布尺寸为 600×600 像素。
+                用 canvas 画棋盘比用 HTML 元素更高效，尤其适合游戏开发。
+            -->
+            <canvas id="gameBoard" width="600" height="600"></canvas>
+            
+            <!-- 
+                获胜/平局弹窗覆盖层（默认隐藏，游戏结束后显示）
+                它覆盖在棋盘上方，半透明黑色背景 + 模糊效果。
+            -->
+            <div class="win-overlay" id="winOverlay">
+                <div class="win-content">
+                    <!-- 显示获胜方的棋子颜色 -->
+                    <div class="win-stone" id="winStone"></div>
+                    <!-- 获胜文字，比如"黑棋 获胜！" -->
+                    <h2 class="win-text" id="winText">黑棋获胜！</h2>
+                    <!-- 再来一局按钮 -->
+                    <button class="neon-btn restart-btn" id="restartBtn">再来一局</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏底部区域：步数统计和悔棋按钮 -->
+        <div class="game-footer">
+            <div class="move-counter">步数: <span id="moveCount">0</span></div>
+            <button class="undo-btn" id="undoBtn">悔棋</button>
+        </div>
+        
+        <!-- 作者信息 -->
+        <div class="author-info">
+            <span>作者：吴炜杰 + Kimi Code</span>
+        </div>
+    </div>
+
+    <!-- 
+        =================================================================
+        第四部分：引入 JavaScript 文件
+        =================================================================
+        script 标签用来引入 JavaScript 代码文件。
+        JavaScript 是网页的"大脑"，负责处理所有的逻辑和交互：
+        - 点击按钮后切换到哪个界面
+        - 在画布上画棋盘和棋子
+        - 判断胜负
+        - AI 如何下棋
+        
+        把 script 放在 body 结束之前，是为了确保页面上的所有 HTML 元素
+        都已经加载完毕，再执行 JavaScript 代码。
+        如果 script 放在 head 里，JavaScript 可能会找不到还没加载出来的元素。
+    -->
+    <script src="game.js" charset="UTF-8"></script>
+</body>
+</html>
